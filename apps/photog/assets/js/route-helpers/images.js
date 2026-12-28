@@ -59,3 +59,77 @@ export function buildImagesIndexVariant(path, name, props = {}) {
         },
     };
 }
+
+export const buildYearlyImagesVariant = route => {
+    const year = parseInt(route.params.year);
+    const previousYear = year - 1;
+    const nextYear = year + 1;
+
+    let nextAndPreviousRouteName = 'imagesForYear';
+    const nextAndPreviousRouteParams = {};
+    if (route.params.person) {
+        nextAndPreviousRouteName = 'imagesForYearAndPerson';
+        nextAndPreviousRouteParams.person = route.params.person;
+    }
+
+    const props = {
+        useBigThumbnails: true,
+        apiPath: route.path,
+        apiItemsCountPath: `${route.path}/count`,
+        enableBatchSelectImages: true,
+        isPaginated: true,
+        enablePersonSelector: true,
+        pageTitle: `Images from ${route.params.year}`,
+        previousPageLink: {
+            text: `Images from ${previousYear}`,
+            link: {
+                name: nextAndPreviousRouteName,
+                params: { ...nextAndPreviousRouteParams, year: previousYear },
+            },
+        },
+        showRouteFor: (item, _model) => {
+            return {
+                name: 'imagesShow',
+                params: {
+                    id: item.id,
+                },
+            };
+        },
+        slideshowRoute: {
+            name: 'imageYearSlideshow',
+            params: { year: route.params.year },
+        },
+        updateItemFavorite,
+        itemPreviewContentCallback: imagePreviewContentCallback,
+        onPersonSelectorChanged: ($router, params, value) => {
+            if (parseInt(value) == -1) {
+                $router.push({
+                    name: 'imagesForYear',
+                    params: {
+                        year: params.year,
+                    },
+                });
+            } else {
+                $router.push({
+                    name: 'imagesForYearAndPerson',
+                    params: {
+                        year: params.year,
+                        person: value,
+                    },
+                });
+            }
+        },
+    };
+
+    if (year < new Date().getFullYear()) {
+        props.nextPageLink = {
+            text: `Images from ${nextYear}`,
+            link: {
+                name: nextAndPreviousRouteName,
+                params: { ...nextAndPreviousRouteParams, year: nextYear },
+            },
+        };
+    }
+
+    return props;
+};

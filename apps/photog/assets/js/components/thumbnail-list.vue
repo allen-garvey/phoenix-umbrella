@@ -48,6 +48,11 @@
                 v-model:albumFilterMode="albumFilterMode"
                 v-model:personFilterMode="personFilterMode"
             />
+            <PersonSelector
+                :getModel="getModel"
+                v-model="selectedPersonId"
+                v-if="enablePersonSelector"
+            />
             <div :class="$style.flex">
                 <!-- 
                 * Batch edit controls 
@@ -165,6 +170,7 @@ import ReorderItemsControls from './thumbnail-list/components/reorder-items-cont
 import ThumbnailItemsList from './thumbnail-list/components/thumbnail-items-list.vue';
 import ImagePreview from './thumbnail-list/components/image-preview.vue';
 import AlbumsSearchBar from './thumbnail-list/components/albums-search-bar.vue';
+import PersonSelector from './thumbnail-list/components/person-selector.vue';
 
 import { API_URL_BASE } from '../request-helpers.js';
 import { arrayMove, batchReorderArray } from '../array-util.js';
@@ -248,6 +254,13 @@ export default {
         enableHasPersonFilter: {
             type: Boolean,
             default: false,
+        },
+        enablePersonSelector: {
+            type: Boolean,
+            default: false,
+        },
+        onPersonSelectorChanged: {
+            type: Function,
         },
         //batchSelectImages and batchSelectAlbums
         //are mutually exclusive
@@ -333,6 +346,7 @@ export default {
         ThumbnailItemsList,
         ImagePreview,
         AlbumsSearchBar,
+        PersonSelector,
     },
     data() {
         return {
@@ -343,6 +357,7 @@ export default {
             thumbnailList: [],
             albumFilterMode: ALBUM_FILTER_MODE_ALL,
             personFilterMode: PERSON_FILTER_MODE_ALL,
+            selectedPersonId: -1,
             //following used for batch select multiple items
             isCurrentlyBatchSelect: false,
             batchSelectedItems: [], //thumbnails selected in batch select mode
@@ -464,6 +479,15 @@ export default {
         apiPathKey() {
             this.setup();
         },
+        selectedPersonId() {
+            if (this.onPersonSelectorChanged) {
+                this.onPersonSelectorChanged(
+                    this.$router,
+                    this.$route.params,
+                    this.selectedPersonId
+                );
+            }
+        },
     },
     methods: {
         setup() {
@@ -474,6 +498,11 @@ export default {
             const personFilterQueryParam = parseInt(
                 queryParams[PERSON_FILTER_QUERY_PARAM_NAME]
             );
+            if (this.enablePersonSelector && this.$route.params.person) {
+                this.selectedPersonId = this.$route.params.person;
+            } else {
+                this.selectedPersonId = -1;
+            }
 
             this.isInitialLoadComplete = false;
             this.model = [];

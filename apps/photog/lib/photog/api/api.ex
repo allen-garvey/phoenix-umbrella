@@ -80,6 +80,17 @@ defmodule Photog.Api do
     )
   end
 
+  defp list_images_for_year_and_person_query(year, person) when is_integer(year) do
+    from(
+      image in Image,
+      join: person_image in assoc(image, :person_images),
+      where:
+        fragment("EXTRACT(year FROM ?)", image.creation_time) == ^year and
+          person_image.person_id == ^person,
+      order_by: [:creation_time, :id]
+    )
+  end
+
   @doc """
   Returns the list of images taken in given year
   """
@@ -97,6 +108,15 @@ defmodule Photog.Api do
     |> image_default_preloads
   end
 
+  def list_images_for_year_and_person(year, person, limit, offset) when is_integer(year) do
+    list_images_for_year_and_person_query(year, person)
+    |> limit(^limit)
+    |> offset(^offset)
+    |> image_preload_import
+    |> Repo.all()
+    |> image_default_preloads
+  end
+
   @doc """
   Returns the count of images taken in given year
   """
@@ -104,6 +124,18 @@ defmodule Photog.Api do
     from(
       image in Image,
       where: fragment("EXTRACT(year FROM ?)", image.creation_time) == ^year,
+      select: count(image.id)
+    )
+    |> Repo.one!()
+  end
+
+  def images_count_for_year_and_person!(year, person) when is_integer(year) do
+    from(
+      image in Image,
+      join: person_image in assoc(image, :person_images),
+      where:
+        fragment("EXTRACT(year FROM ?)", image.creation_time) == ^year and
+          person_image.person_id == ^person,
       select: count(image.id)
     )
     |> Repo.one!()

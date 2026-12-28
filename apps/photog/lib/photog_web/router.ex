@@ -65,6 +65,14 @@ defmodule PhotogWeb.Router do
     get("/images/:id/exif", ImageController, :exif_for)
     get("/images/years/:year", ImageController, :images_for_year)
     get("/images/years/:year/count", ImageController, :images_for_year_count)
+    get("/images/years/:year/persons/:person", ImageController, :images_for_year_and_person)
+
+    get(
+      "/images/years/:year/persons/:person/count",
+      ImageController,
+      :images_for_year_and_person_count
+    )
+
     get("/images/date/:month/:day", ImageController, :images_for_date)
     get("/images/date/:month/:day/count", ImageController, :images_for_date_count)
 

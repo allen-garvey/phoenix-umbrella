@@ -6,6 +6,7 @@ import {
     buildImagesIndexVariant,
     updateItemFavorite,
     imagePreviewContentCallback,
+    buildYearlyImagesVariant,
 } from '../route-helpers/images.js';
 import { imageListRelatedFields } from '../route-helpers/related-fields.js';
 
@@ -87,53 +88,13 @@ export default () => [
         path: '/images/years/:year',
         name: 'imagesForYear',
         component: ThumbnailList,
-        props: route => {
-            const year = parseInt(route.params.year);
-            const previousYear = year - 1;
-            const nextYear = year + 1;
-
-            const props = {
-                useBigThumbnails: true,
-                apiPath: route.path,
-                apiItemsCountPath: `${route.path}/count`,
-                enableBatchSelectImages: true,
-                isPaginated: true,
-                pageTitle: `Images from ${route.params.year}`,
-                previousPageLink: {
-                    text: `Images from ${previousYear}`,
-                    link: {
-                        name: 'imagesForYear',
-                        params: { year: previousYear },
-                    },
-                },
-                showRouteFor: (item, _model) => {
-                    return {
-                        name: 'imagesShow',
-                        params: {
-                            id: item.id,
-                        },
-                    };
-                },
-                slideshowRoute: {
-                    name: 'imageYearSlideshow',
-                    params: { year: route.params.year },
-                },
-                updateItemFavorite,
-                itemPreviewContentCallback: imagePreviewContentCallback,
-            };
-
-            if (year < new Date().getFullYear()) {
-                props.nextPageLink = {
-                    text: `Images from ${nextYear}`,
-                    link: {
-                        name: 'imagesForYear',
-                        params: { year: nextYear },
-                    },
-                };
-            }
-
-            return props;
-        },
+        props: route => buildYearlyImagesVariant(route),
+    },
+    {
+        path: '/images/years/:year/persons/:person',
+        name: 'imagesForYearAndPerson',
+        component: ThumbnailList,
+        props: route => buildYearlyImagesVariant(route),
     },
     {
         path: '/images/today',

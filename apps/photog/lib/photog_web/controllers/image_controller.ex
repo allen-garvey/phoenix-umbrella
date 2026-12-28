@@ -89,6 +89,33 @@ defmodule PhotogWeb.ImageController do
     |> render("data.json", data: count)
   end
 
+  def images_for_year_and_person(conn, %{
+        "year" => year,
+        "person" => person,
+        "limit" => limit,
+        "offset" => offset
+      }) do
+    images =
+      Api.list_images_for_year_and_person(
+        NumberHelpers.string_to_integer_with_min(year, 1),
+        person,
+        NumberHelpers.string_to_integer_with_min(limit, 1, 1),
+        NumberHelpers.string_to_integer_with_min(offset, 0)
+      )
+
+    render(conn, "index.json", images: images)
+  end
+
+  def images_for_year_and_person_count(conn, %{"year" => year, "person" => person}) do
+    count =
+      NumberHelpers.string_to_integer_with_min(year, 1)
+      |> Api.images_count_for_year_and_person!(person)
+
+    conn
+    |> put_view(CommonWeb.ApiGenericView)
+    |> render("data.json", data: count)
+  end
+
   @doc """
   Returns all images taken in given date
   """
